@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greeting Quest: 15 Island Adventures! — Grade 3</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-display: 'Fredoka', 'Comic Sans MS', cursive, sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(254, 240, 138, 0.65), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(125, 211, 252, 0.65), transparent 40%),
+        linear-gradient(160deg, #e0f7fa 0%, #fef9c3 52%, #dcfce7 100%);
+      min-height: 100vh;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-quest {
+      font-family: var(--font-display);
+      letter-spacing: 0.01em;
+    }
+
+    .btn-chunky {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.14s ease, background-color 0.14s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-chunky:hover:not(:disabled) {
+      filter: brightness(1.03);
+      transform: translateY(-2px);
+    }
+
+    .btn-chunky:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    @keyframes questPop {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-quest-pop {
+      animation: questPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes bobGentle {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    .animate-bob {
+      animation: bobGentle 3.2s ease-in-out infinite;
+    }
+
+    @keyframes nudgeShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .animate-nudge {
+      animation: nudgeShake 0.3s ease-in-out;
+    }
+
+    @keyframes beaconPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7);
+      }
+      50% {
+        box-shadow: 0 0 0 18px rgba(250, 204, 21, 0);
+      }
+    }
+
+    .animate-beacon {
+      animation: beaconPulse 1.8s ease-in-out infinite;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #fef9c3;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #f59e0b;
+      border-radius: 999px;
+    }
+
+    input[type="range"].quest-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fb923c 0%, #fde047 55%, #38bdf8 100%);
+      border: 3px solid #ffffff;
+      box-shadow: 0 3px 0 #cbd5e1;
+      cursor: pointer;
+    }
+    input[type="range"].quest-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 4px solid #0284c7;
+      box-shadow: 0 4px 0 #0369a1;
+      cursor: grab;
+    }
+    input[type="range"].quest-slider::-moz-range-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 4px solid #0284c7;
+      box-shadow: 0 4px 0 #0369a1;
+      cursor: grab;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-300 selection:text-slate-900">
+  <!-- Decorative storybook island accents -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <div class="w-60 h-60 rounded-full bg-amber-300/30 blur-2xl absolute -top-16 -left-16"></div>
+    <div class="w-72 h-72 rounded-full bg-sky-300/30 blur-2xl absolute top-24 -right-20"></div>
+    <div class="w-64 h-64 rounded-full bg-emerald-300/30 blur-2xl absolute bottom-10 left-1/4"></div>
+  </div>
+
+  <!-- Main Shell -->
+  <div id="app" class="relative z-10 max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 min-h-screen flex flex-col justify-between">
+    <!-- Top Adventure Header -->
+    <header class="bg-white/95 backdrop-blur border-3 border-amber-300 rounded-3xl px-3.5 sm:px-5 py-3 shadow-[0_6px_0_#facc15] mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand / Home Map Button -->
+        <button
+          type="button"
+          id="btn-home-map"
+          class="flex items-center gap-2.5 text-left group focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-300 rounded-2xl p-1"
+          title="Return to Island Map"
+        >
+          <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-rose-400 text-white flex items-center justify-center text-2xl shadow-[0_3px_0_#c2410c] group-hover:scale-105 transition-transform">
+            🏝️
+          </span>
+          <div>
+            <span class="block font-quest text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+              Greeting Quest: 15 Island Adventures!
+            </span>
+            <span class="block text-xs sm:text-sm font-extrabold text-sky-700">
+              Grade 3 English • Greetings, Feelings &amp; Partings
+            </span>
+          </div>
+        </button>
+
+        <!-- Utility Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Prominent Indonesian Translation Toggle -->
+          <button
+            type="button"
+            id="btn-toggle-id"
+            class="btn-chunky bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-[0_3px_0_#d97706] flex items-center gap-1.5"
+            aria-pressed="false"
+            title="Toggle Indonesian translations on or off"
+          >
+            <span>🇮🇩</span>
+            <span id="id-toggle-label">ID Translation: OFF</span>
+          </button>
+
+          <!-- Map Drawer Button -->
+          <button
+            type="button"
+            id="btn-open-map-drawer"
+            class="btn-chunky bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-[0_4px_0_#0369a1] flex items-center gap-1.5"
+          >
+            <span>🗺️</span>
+            <span>Map Drawer</span>
+          </button>
+
+          <!-- Sound Effects Mute/Unmute Toggle -->
+          <button
+            type="button"
+            id="btn-toggle-sfx"
+            class="btn-chunky bg-violet-100 hover:bg-violet-200 text-violet-950 border-2 border-violet-300 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-2xl shadow-[0_3px_0_#7c3aed] flex items-center gap-1"
+            aria-pressed="true"
+            title="Mute or unmute sound effects"
+          >
+            <span id="sfx-icon">🔊</span>
+            <span id="sfx-label">SFX On</span>
+          </button>
+
+          <!-- Star Counter -->
+          <div
+            class="bg-emerald-100 border-2 border-emerald-400 text-emerald-950 font-extrabold text-sm px-3.5 py-2 rounded-2xl flex items-center gap-1 shadow-[0_3px_0_#10b981]"
+            aria-label="Completed adventures"
+          >
+            <span>⭐</span>
+            <span id="star-count">0</span>
+            <span class="text-xs text-emerald-800">/ 15</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Voice / Translation Status Strip -->
+      <div class="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+        <span id="status-banner">Tap any adventure island or start Adventure 1 to begin your English quest!</span>
+        <span id="id-status-pill" class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-extrabold">
+          Indonesian Helper: Hidden (Tap button above to show)
+        </span>
+      </div>
+    </header>
+
+    <!-- Dynamic Quest / Map / Victory Stage -->
+    <main id="quest-stage" class="flex-1 flex flex-col justify-center">
+      <!-- Rendered dynamically -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-6 text-center text-xs sm:text-sm font-bold text-slate-600">
+      15 Island Adventures in Grade 3 English • Listen to English phrases or toggle Indonesian meanings anytime! 🌟
+    </footer>
+  </div>
+
+  <!-- Slide-Over Adventure Map Drawer -->
+  <div
+    id="map-drawer"
+    class="fixed inset-0 z-50 hidden bg-slate-950/50 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+  >
+    <div class="fixed inset-y-0 right-0 max-w-md w-full bg-white border-l-4 border-amber-400 shadow-2xl flex flex-col animate-quest-pop">
+      <div class="bg-gradient-to-r from-sky-400 via-amber-300 to-emerald-400 px-5 py-4 flex items-center justify-between">
+        <div>
+          <h2 id="drawer-title" class="font-quest text-xl font-bold text-slate-900">
+            🗺️ 15 Island Adventures
+          </h2>
+          <p class="text-xs font-extrabold text-slate-800">
+            Jump to any adventure or track your stars
+          </p>
+        </div>
+        <button
+          type="button"
+          id="btn-close-drawer"
+          class="btn-chunky bg-white hover:bg-rose-50 text-slate-900 font-extrabold w-10 h-10 rounded-2xl shadow-[0_3px_0_#cbd5e1] flex items-center justify-center text-lg"
+          aria-label="Close adventure map drawer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="drawer-quest-list" class="p-4 overflow-y-auto custom-scroll space-y-2.5 flex-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="bg-amber-50 border-t-2 border-amber-200 px-4 py-3 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          id="btn-drawer-main-map"
+          class="btn-chunky bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-[0_3px_0_#0369a1]"
+        >
+          🏝️ Full Island Map
+        </button>
+        <button
+          type="button"
+          id="btn-drawer-reset"
+          class="btn-chunky bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl"
+        >
+          ↺ Reset Progress
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 15 ISLAND ADVENTURE DEFINITIONS & INDONESIAN TRANSLATIONS
+    // =========================================================================
+    const ADVENTURES = [
+      {
+        id: 1,
+        title: 'Sunrise Harbor',
+        icon: '🌅',
+        zone: 'Dawn Bay',
+        goal: 'Slide toward sunrise and choose the morning greeting for dawn arrival.',
+        idGoal: 'Geser ke arah matahari terbit lalu pilih sapaan pagi saat tiba di fajar.',
+        idHint: 'Matahari terbit di pagi hari = "Good morning!" (Selamat pagi!)'
+      },
+      {
+        id: 2,
+        title: 'School Gate Checkpoint',
+        icon: '🏫',
+        zone: 'Campus Arch',
+        goal: 'Help a new student say "Nice to meet you" and pick the friendly reply.',
+        idGoal: 'Bantu siswa baru mengucapkan "Nice to meet you" dan pilih balasan ramah.',
+        idHint: '"Nice to meet you" = Senang bertemu denganmu; balasannya "Nice to meet you too."'
+      },
+      {
+        id: 3,
+        title: 'Sunny Playground Bridge',
+        icon: '🌉',
+        zone: 'Friend Meadow',
+        goal: 'Ask "How are you today?" and pick the polite reply to cross the bridge.',
+        idGoal: 'Tanyakan "How are you today?" dan pilih jawaban sopan untuk menyeberangi jembatan.',
+        idHint: '"How are you today?" = Apa kabarmu hari ini? Jawab: "I\'m fine, thank you."'
+      },
+      {
+        id: 4,
+        title: 'Afternoon Market Trail',
+        icon: '🧺',
+        zone: 'Bazaar Path',
+        goal: 'It is sunny afternoon at the market—pick "Good afternoon" to open the stall!',
+        idGoal: 'Saat siang/sore cerah di pasar, pilih "Good afternoon" untuk membuka kios!',
+        idHint: '"Good afternoon!" = Selamat siang/sore!'
+      },
+      {
+        id: 5,
+        title: 'Echo Cavern',
+        icon: '🦇',
+        zone: 'Whisper Grotto',
+        goal: 'Listen to the cavern call and catch the matching greeting echo!',
+        idGoal: 'Dengarkan panggilan di gua lalu tangkap gema sapaan yang cocok!',
+        idHint: 'Dengarkan suara bahasa Inggrisnya lalu klik gelembung echo yang sama.'
+      },
+      {
+        id: 6,
+        title: 'Mood Crystal Cave',
+        icon: '💎',
+        zone: 'Feeling Caverns',
+        goal: 'Tap a glowing crystal feeling and match the right response!',
+        idGoal: 'Ketuk kristal perasaan lalu cocokkan balasan yang tepat!',
+        idHint: '"I\'m fine, thank you." = Saya baik, terima kasih. / "I\'m good." = Saya baik.'
+      },
+      {
+        id: 7,
+        title: 'Sunset Pier',
+        icon: '🌇',
+        zone: 'Lantern Dock',
+        goal: 'Turn on the evening pier lanterns and choose "Good evening!"',
+        idGoal: 'Nyalakan lentera dermaga senja lalu pilih "Good evening!"',
+        idHint: '"Good evening!" = Selamat sore/malam (saat bertemu di waktu senja/malam).'
+      },
+      {
+        id: 8,
+        title: 'Budi & Sita Treehouse',
+        icon: '🏡',
+        zone: 'Canopy Hut',
+        goal: 'Complete Budi & Sita\'s greeting and school parting dialogue!',
+        idGoal: 'Lengkapi percakapan sapaan dan pamit Budi & Sita!',
+        idHint: 'Sita menjawab "I\'m fine, thank you. And you?" dan Budi pamit "See you at school!"'
+      },
+      {
+        id: 9,
+        title: 'Word-Carriage Express',
+        icon: '🚂',
+        zone: 'Phrase Rails',
+        goal: 'Connect word carriages in order to build a complete greeting or parting!',
+        idGoal: 'Hubungkan gerbong kata berurutan untuk membentuk sapaan atau salam perpisahan!',
+        idHint: 'Susun kata menjadi: "See you later" (Sampai jumpa nanti).'
+      },
+      {
+        id: 10,
+        title: 'Floating Sky Bubbles',
+        icon: '🫧',
+        zone: 'Cloud Drift',
+        goal: 'Pop BOTH parting bubbles (saying goodbye / see you later) and skip greetings!',
+        idGoal: 'Pecahkan KEDUA gelembung perpisahan dan lewati gelembung sapaan!',
+        idHint: 'Salam perpisahan (parting): "Goodbye!" dan "See you later!"'
+      },
+      {
+        id: 11,
+        title: 'Starlight Campfire',
+        icon: '🏕️',
+        zone: 'Night Ridge',
+        goal: 'Before sleeping under the stars, say "Good night!" to light the camp stars.',
+        idGoal: 'Sebelum tidur di bawah bintang, ucapkan "Good night!" untuk menyalakan bintang.',
+        idHint: '"Good night!" = Selamat malam (diucapkan saat akan tidur/berpisah malam hari).'
+      },
+      {
+        id: 12,
+        title: 'Doorbell Tower',
+        icon: '🔔',
+        zone: 'Clocktower Gate',
+        goal: 'Ring the tower bell, see who is visiting, and greet or part politely!',
+        idGoal: 'Bunyikan bel menara, lihat siapa yang datang, lalu sapa atau pamit dengan sopan!',
+        idHint: 'Jika teman berpamitan pulang: "Bye!" atau "See you!"'
+      },
+      {
+        id: 13,
+        title: 'Ancient Memory Stones',
+        icon: '🪨',
+        zone: 'Ruins Courtyard',
+        goal: 'Flip and match pairs of English greetings, feelings, and partings!',
+        idGoal: 'Balikkan dan cocokkan pasangan sapaan, kabar, dan salam perpisahan!',
+        idHint: 'Cocokkan kalimat yang berpasangan, seperti "Hello!" dengan "Hi!" atau "Bye!" dengan "Goodbye!".'
+      },
+      {
+        id: 14,
+        title: 'Clockwork Lookout',
+        icon: '⏰',
+        zone: 'Sky Gear Tower',
+        goal: 'Switch the time-of-day gear and pick the matching English greeting!',
+        idGoal: 'Ubah mode waktu pada jam lalu pilih sapaan bahasa Inggris yang sesuai!',
+        idHint: 'Pagi = Good morning, Siang/Sore = Good afternoon, Malam = Good night.'
+      },
+      {
+        id: 15,
+        title: 'Grand Farewell Lighthouse',
+        icon: '🗼',
+        zone: 'Beacon Point',
+        goal: 'Complete the final greeting & parting sequence to light the Grand Lighthouse!',
+        idGoal: 'Selesaikan rangkaian sapaan & perpisahan terakhir untuk menyalakan mercusuar!',
+        idHint: 'Pilih sapaan pembuka lalu salam perpisahan ("See you later!") untuk menyalakan suar.'
+      }
+    ];
+
+    const PHRASE_ID_GLOSSARY = {
+      'Hello!': 'Halo!',
+      'Hi!': 'Hai!',
+      'Good morning!': 'Selamat pagi!',
+      'Good morning': 'Selamat pagi',
+      'Good afternoon!': 'Selamat siang/sore!',
+      'Good afternoon': 'Selamat siang/sore',
+      'Good evening!': 'Selamat sore/malam!',
+      'Good evening': 'Selamat sore/malam',
+      'Good night!': 'Selamat malam! (pamit/tidur)',
+      'Good night': 'Selamat malam (pamit/tidur)',
+      'How are you?': 'Apa kabar?',
+      'How are you today?': 'Apa kabarmu hari ini?',
+      "I'm fine, thank you.": 'Saya baik, terima kasih.',
+      "I'm good.": 'Saya baik.',
+      'Nice to meet you!': 'Senang bertemu denganmu!',
+      'Nice to meet you': 'Senang bertemu denganmu',
+      'Nice to meet you too.': 'Senang bertemu denganmu juga.',
+      'Goodbye!': 'Selamat tinggal!',
+      'Bye!': 'Dadah!',
+      'See you!': 'Sampai jumpa!',
+      'See you later!': 'Sampai jumpa nanti!',
+      'See you later': 'Sampai jumpa nanti'
+    };
+
+    // =========================================================================
+    // APPLICATION STATE, WEB AUDIO SFX & SPEECH SYNTHESIS
+    // =========================================================================
+    const state = {
+      view: 'map', // 'map' | 'adventure' | 'victory'
+      activeAdventureId: 1,
+      drawerOpen: false,
+      showIdTranslation: false, // Toggleable anytime by learner/teacher
+      sfxEnabled: true,
+      completed: Array(15).fill(false),
+      feedback: null, // { type: 'win' | 'nudge', text: string, idText: string }
+
+      // Per-adventure interactive states
+      a1: { sliderVal: 0, chosen: '' },
+      a2: { step: 1, chosenFirst: '', chosenReply: '' },
+      a3: { asked: false, chosenReply: '' },
+      a4: { stallOpen: false, chosen: '' },
+      a5: { target: 'Good morning!', caught: '' },
+      a6: { crystalIdx: 0, chosen: '' },
+      a7: { lanternsLit: false, chosen: '' },
+      a8: { bubbleA: '', bubbleB: '' },
+      a9: { coupled: [] },
+      a10: { popped: [] },
+      a11: { starsLit: false, chosen: '' },
+      a12: { bellRang: false, chosen: '' },
+      a13: { flipped: [], matched: [] },
+      a14: { mode: 'morning', chosen: '' },
+      a15: { greetingDone: false, partingDone: false }
+    };
+
+    const questStageEl = document.getElementById('quest-stage');
+    const starCountEl = document.getElementById('star-count');
+    const statusBannerEl = document.getElementById('status-banner');
+    const idStatusPillEl = document.getElementById('id-status-pill');
+    const btnToggleIdEl = document.getElementById('btn-toggle-id');
+    const idToggleLabelEl = document.getElementById('id-toggle-label');
+    const btnToggleSfxEl = document.getElementById('btn-toggle-sfx');
+    const sfxIconEl = document.getElementById('sfx-icon');
+    const sfxLabelEl = document.getElementById('sfx-label');
+    const mapDrawerEl = document.getElementById('map-drawer');
+    const drawerQuestListEl = document.getElementById('drawer-quest-list');
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function idBadge(englishPhrase) {
+      if (!state.showIdTranslation) return '';
+      const meaning = PHRASE_ID_GLOSSARY[englishPhrase];
+      if (!meaning) return '';
+      return `<span class="block text-xs font-bold text-amber-900 bg-amber-100/90 border border-amber-300 rounded-xl px-2 py-0.5 mt-1">🇮🇩 ${esc(meaning)}</span>`;
+    }
+
+    // Web Audio API Synthesizer (No external audio URLs)
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!state.sfxEnabled) return null;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSound(type = 'tap') {
+      if (!state.sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'victory') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          osc.frequency.setValueAtTime(1046.5, now + 0.28);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+          osc.start(now);
+          osc.stop(now + 0.48);
+        } else if (type === 'nudge') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.linearRampToValueAtTime(250, now + 0.16);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.1, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.07);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
+      } catch (err) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    // English Speech Synthesis with safe fallback
+    function speakEnglish(phrase, triggerBtn = null) {
+      try {
+        if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+          statusBannerEl.textContent = `Voice audio unavailable here — say "${phrase}" out loud!`;
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(phrase);
+        utter.lang = 'en-US';
+        utter.rate = 0.9;
+        utter.pitch = 1.06;
+
+        const voices = window.speechSynthesis.getVoices();
+        const englishVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+        if (englishVoice) utter.voice = englishVoice;
+
+        if (triggerBtn) {
+          const prevLabel = triggerBtn.dataset.prevHtml || triggerBtn.innerHTML;
+          triggerBtn.dataset.prevHtml = prevLabel;
+          triggerBtn.innerHTML = '🔉 Speaking...';
+          utter.onend = () => { triggerBtn.innerHTML = prevLabel; };
+          utter.onerror = () => { triggerBtn.innerHTML = prevLabel; };
+        }
+
+        statusBannerEl.textContent = `Listening to English: "${phrase}"`;
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        statusBannerEl.textContent = `Read aloud in English: "${phrase}"`;
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    function resetAdventureState(id) {
+      state.feedback = null;
+      switch (id) {
+        case 1: state.a1 = { sliderVal: 0, chosen: '' }; break;
+        case 2: state.a2 = { step: 1, chosenFirst: '', chosenReply: '' }; break;
+        case 3: state.a3 = { asked: false, chosenReply: '' }; break;
+        case 4: state.a4 = { stallOpen: false, chosen: '' }; break;
+        case 5: {
+          const targets = ['Good morning!', 'Good afternoon!', 'Good evening!', 'Nice to meet you!'];
+          state.a5 = { target: targets[Math.floor(Math.random() * targets.length)], caught: '' };
+          break;
+        }
+        case 6: state.a6 = { crystalIdx: 0, chosen: '' }; break;
+        case 7: state.a7 = { lanternsLit: false, chosen: '' }; break;
+        case 8: state.a8 = { bubbleA: '', bubbleB: '' }; break;
+        case 9: state.a9 = { coupled: [] }; break;
+        case 10: state.a10 = { popped: [] }; break;
+        case 11: state.a11 = { starsLit: false, chosen: '' }; break;
+        case 12: state.a12 = { bellRang: false, chosen: '' }; break;
+        case 13: state.a13 = { flipped: [], matched: [] }; break;
+        case 14: state.a14 = { mode: 'morning', chosen: '' }; break;
+        case 15: state.a15 = { greetingDone: false, partingDone: false }; break;
+      }
+    }
+
+    function completeAdventure(id, winMessage, idWinMessage, spokenPhrase = '') {
+      state.completed[id - 1] = true;
+      state.feedback = {
+        type: 'win',
+        text: winMessage,
+        idText: idWinMessage
+      };
+      playSound('victory');
+      if (spokenPhrase) speakEnglish(spokenPhrase);
+      render();
+    }
+
+    function nudgeAdventure(nudgeMessage, idNudgeMessage) {
+      state.feedback = {
+        type: 'nudge',
+        text: nudgeMessage,
+        idText: idNudgeMessage
+      };
+      playSound('nudge');
+      render();
+    }
+
+    function resetAllProgress() {
+      playSound('tap');
+      state.completed = Array(15).fill(false);
+      for (let i = 1; i <= 15; i++) resetAdventureState(i);
+      state.view = 'map';
+      state.drawerOpen = false;
+      render();
+    }
+
+    // =========================================================================
+    // HEADER & DRAWER CONTROLS
+    // =========================================================================
+    function syncHeaderControls() {
+      const done = state.completed.filter(Boolean).length;
+      starCountEl.textContent = String(done);
+
+      btnToggleIdEl.setAttribute('aria-pressed', String(state.showIdTranslation));
+      idToggleLabelEl.textContent = state.showIdTranslation ? 'ID Translation: ON' : 'ID Translation: OFF';
+      btnToggleIdEl.className = state.showIdTranslation
+        ? 'btn-chunky bg-amber-300 hover:bg-amber-400 text-slate-950 border-2 border-amber-600 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-[0_3px_0_#b45309] flex items-center gap-1.5'
+        : 'btn-chunky bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-[0_3px_0_#d97706] flex items-center gap-1.5';
+
+      idStatusPillEl.textContent = state.showIdTranslation
+        ? 'Indonesian Helper: ON (Translations visible)'
+        : 'Indonesian Helper: OFF (Tap button above to show)';
+
+      btnToggleSfxEl.setAttribute('aria-pressed', String(state.sfxEnabled));
+      sfxIconEl.textContent = state.sfxEnabled ? '🔊' : '🔇';
+      sfxLabelEl.textContent = state.sfxEnabled ? 'SFX On' : 'SFX Muted';
+    }
+
+    function renderDrawer() {
+      mapDrawerEl.classList.toggle('hidden', !state.drawerOpen);
+      if (!state.drawerOpen) return;
+
+      drawerQuestListEl.innerHTML = ADVENTURES.map(adv => {
+        const isDone = state.completed[adv.id - 1];
+        const isCurrent = state.view === 'adventure' && state.activeAdventureId === adv.id;
+        return `
+          <button
+            type="button"
+            data-drawer-adv="${adv.id}"
+            class="drawer-item btn-chunky w-full text-left p-3 rounded-2xl border-2 flex items-center justify-between gap-2 ${
+              isCurrent
+                ? 'bg-sky-100 border-sky-500 text-slate-950'
+                : isDone
+                  ? 'bg-emerald-50 border-emerald-300 text-slate-800'
+                  : 'bg-white hover:bg-amber-50 border-amber-200 text-slate-800'
+            }"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-2xl shrink-0">${adv.icon}</span>
+              <div class="truncate">
+                <span class="block text-[11px] font-extrabold uppercase text-sky-700">Adventure ${adv.id} • ${esc(adv.zone)}</span>
+                <span class="block font-quest font-bold text-sm sm:text-base truncate">${esc(adv.title)}</span>
+                ${state.showIdTranslation ? `<span class="block text-[11px] font-bold text-amber-900 truncate">🇮🇩 ${esc(adv.idGoal)}</span>` : ''}
+              </div>
+            </div>
+            <span class="text-lg shrink-0">${isDone ? '⭐' : '➡️'}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.drawer-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-drawer-adv'));
+          playSound('tap');
+          resetAdventureState(id);
+          state.activeAdventureId = id;
+          state.view = 'adventure';
+          state.drawerOpen = false;
+          render();
+        });
+      });
+    }
+
+    btnToggleIdEl.addEventListener('click', () => {
+      playSound('tap');
+      state.showIdTranslation = !state.showIdTranslation;
+      render();
+    });
+
+    btnToggleSfxEl.addEventListener('click', () => {
+      state.sfxEnabled = !state.sfxEnabled;
+      syncHeaderControls();
+      if (state.sfxEnabled) playSound('tap');
+    });
+
+    document.getElementById('btn-home-map').addEventListener('click', () => {
+      playSound('tap');
+      state.view = 'map';
+      state.feedback = null;
+      render();
+    });
+
+    document.getElementById('btn-open-map-drawer').addEventListener('click', () => {
+      playSound('tap');
+      state.drawerOpen = true;
+      renderDrawer();
+    });
+
+    document.getElementById('btn-close-drawer').addEventListener('click', () => {
+      playSound('tap');
+      state.drawerOpen = false;
+      renderDrawer();
+    });
+
+    mapDrawerEl.addEventListener('click', e => {
+      if (e.target === mapDrawerEl) {
+        state.drawerOpen = false;
+        renderDrawer();
+      }
+    });
+
+    document.getElementById('btn-drawer-main-map').addEventListener('click', () => {
+      playSound('tap');
+      state.view = 'map';
+      state.drawerOpen = false;
+      render();
+    });
+
+    document.getElementById('btn-drawer-reset').addEventListener('click', resetAllProgress);
+
+    // =========================================================================
+    // MAIN VIEW RENDERER: ISLAND MAP, 15 ADVENTURE QUESTS, & VICTORY SCREEN
+    // =========================================================================
+    function render() {
+      syncHeaderControls();
+      renderDrawer();
+
+      if (state.view === 'map') {
+        renderIslandMapView();
+      } else if (state.view === 'adventure') {
+        renderAdventureView();
+      } else if (state.view === 'victory') {
+        renderVictoryView();
+      }
+    }
+
+    function renderIslandMapView() {
+      const doneCount = state.completed.filter(Boolean).length;
+      const pct = Math.round((doneCount / 15) * 100);
+
+      const gridHtml = ADVENTURES.map(adv => {
+        const isDone = state.completed[adv.id - 1];
+        return `
+          <button
+            type="button"
+            data-adv-id="${adv.id}"
+            class="adv-card btn-chunky text-left rounded-3xl p-4 border-3 flex flex-col justify-between gap-2.5 ${
+              isDone
+                ? 'bg-emerald-50/95 border-emerald-400 shadow-[0_5px_0_#10b981]'
+                : 'bg-white/95 hover:bg-sky-50/80 border-amber-300 shadow-[0_5px_0_#facc15]'
+            }"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-2xl shrink-0">
+                  ${adv.icon}
+                </span>
+                <div>
+                  <span class="block text-[11px] font-extrabold uppercase tracking-wide text-sky-700">
+                    Adventure ${adv.id} • ${esc(adv.zone)}
+                  </span>
+                  <h3 class="font-quest text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                    ${esc(adv.title)}
+                  </h3>
+                </div>
+              </div>
+              <span class="text-xl shrink-0" aria-label="${isDone ? 'Completed' : 'Not completed'}">${isDone ? '⭐' : '🧭'}</span>
+            </div>
+
+            <div>
+              <p class="text-xs font-bold text-slate-600 leading-relaxed">${esc(adv.goal)}</p>
+              ${
+                state.showIdTranslation
+                  ? `<p class="text-xs font-bold text-amber-900 bg-amber-100/90 border border-amber-300 rounded-xl px-2.5 py-1 mt-1.5">🇮🇩 ${esc(adv.idGoal)}</p>`
+                  : ''
+              }
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs font-extrabold ${isDone ? 'text-emerald-700' : 'text-sky-800'}">
+                ${isDone ? 'Quest Star Earned ✓' : 'Set Sail'}
+              </span>
+              <span class="text-xs font-extrabold bg-amber-100 text-amber-950 px-2.5 py-0.5 rounded-full">
+                Stage ${adv.id}/15
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      questStageEl.innerHTML = `
+        <section class="bg-white/95 border-4 border-amber-300 rounded-3xl p-5 sm:p-7 shadow-[0_10px_0_#facc15] animate-quest-pop space-y-6">
+          <!-- Hero Banner -->
+          <div class="bg-gradient-to-r from-sky-100 via-amber-100 to-emerald-100 border-2 border-amber-200 rounded-3xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-2 bg-white/90 border border-amber-300 text-amber-950 font-extrabold text-xs px-3 py-1 rounded-full">
+                <span>⚓</span>
+                <span>15 Interactive English Island Quests</span>
+              </div>
+              <h1 class="font-quest text-2xl sm:text-4xl font-bold text-slate-900">
+                Sail Across Greeting Island! <span class="inline-block animate-bob">⛵</span>
+              </h1>
+              <p class="text-sm sm:text-base font-bold text-slate-700 max-w-2xl">
+                Complete all 15 adventures from <strong>Sunrise Harbor</strong> to the <strong>Grand Farewell Lighthouse</strong>! Tap <strong>ID Translation</strong> above whenever you want Indonesian meanings.
+              </p>
+              ${
+                state.showIdTranslation
+                  ? `<p class="text-xs sm:text-sm font-bold text-amber-950 bg-amber-200/80 border border-amber-400 rounded-2xl px-3.5 py-2 max-w-2xl">
+                       🇮🇩 Selesaikan 15 petualangan sapaan, kabar, dan salam perpisahan dalam bahasa Inggris!
+                     </p>`
+                  : ''
+              }
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap gap-2.5 shrink-0">
+              <button
+                type="button"
+                id="btn-start-quest-1"
+                class="btn-chunky bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-quest font-bold text-base sm:text-lg px-5 py-3.5 rounded-2xl shadow-[0_5px_0_#047857] flex items-center gap-2"
+              >
+                <span>🚀</span>
+                <span>Start Adventure 1</span>
+              </button>
+              <button
+                type="button"
+                id="btn-map-quick-id"
+                class="btn-chunky bg-amber-300 hover:bg-amber-400 text-slate-950 border-2 border-amber-500 font-extrabold text-sm px-4 py-3.5 rounded-2xl shadow-[0_5px_0_#b45309]"
+              >
+                🇮🇩 ${state.showIdTranslation ? 'Hide ID' : 'Show ID'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-700">
+              <span>Island Quest Progress</span>
+              <span>${doneCount} / 15 Adventures (${pct}%)</span>
+            </div>
+            <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+
+          <!-- 15 Adventure Cards Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${gridHtml}
+          </div>
+
+          ${
+            doneCount === 15
+              ? `<div class="text-center pt-2">
+                   <button type="button" id="btn-to-victory" class="btn-chunky bg-gradient-to-r from-amber-400 via-orange-400 to-pink-400 text-slate-950 font-quest font-bold text-xl px-7 py-4 rounded-3xl shadow-[0_6px_0_#c2410c]">
+                     🏆 Open Victory Celebration!
+                   </button>
+                 </div>`
+              : ''
+          }
+        </section>
+      `;
+
+      document.querySelectorAll('.adv-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-adv-id'));
+          playSound('tap');
+          resetAdventureState(id);
+          state.activeAdventureId = id;
+          state.view = 'adventure';
+          render();
+        });
+      });
+
+      document.getElementById('btn-start-quest-1').addEventListener('click', () => {
+        playSound('tap');
+        resetAdventureState(1);
+        state.activeAdventureId = 1;
+        state.view = 'adventure';
+        render();
+      });
+
+      document.getElementById('btn-map-quick-id').addEventListener('click', () => {
+        playSound('tap');
+        state.showIdTranslation = !state.showIdTranslation;
+        render();
+      });
+
+      const vicBtn = document.getElementById('btn-to-victory');
+      if (vicBtn) {
+        vicBtn.addEventListener('click', () => {
+          playSound('victory');
+          state.view = 'victory';
+          render();
+        });
+      }
+    }
+
+    function renderAdventureView() {
+      const adv = ADVENTURES[state.activeAdventureId - 1];
+      const isDone = state.completed[adv.id - 1];
+
+      let questBodyHtml = '';
+      switch (adv.id) {
+        case 1: questBodyHtml = renderAdv1SunriseHarbor(); break;
+        case 2: questBodyHtml = renderAdv2SchoolGate(); break;
+        case 3: questBodyHtml = renderAdv3PlaygroundBridge(); break;
+        case 4: questBodyHtml = renderAdv4MarketTrail(); break;
+        case 5: questBodyHtml = renderAdv5EchoCavern(); break;
+        case 6: questBodyHtml = renderAdv6MoodCrystalCave(); break;
+        case 7: questBodyHtml = renderAdv7SunsetPier(); break;
+        case 8: questBodyHtml = renderAdv8BudiSitaTreehouse(); break;
+        case 9: questBodyHtml = renderAdv9WordCarriage(); break;
+        case 10: questBodyHtml = renderAdv10SkyBubbles(); break;
+        case 11: questBodyHtml = renderAdv11StarlightCampfire(); break;
+        case 12: questBodyHtml = renderAdv12DoorbellTower(); break;
+        case 13: questBodyHtml = renderAdv13MemoryStones(); break;
+        case 14: questBodyHtml = renderAdv14ClockworkLookout(); break;
+        case 15: questBodyHtml = renderAdv15Lighthouse(); break;
+      }
+
+      const fb = state.feedback;
+      const feedbackHtml = fb
+        ? `
+          <div class="mt-5 rounded-3xl p-4 border-2 ${
+            fb.type === 'win'
+              ? 'bg-emerald-50 border-emerald-400 text-emerald-950 animate-quest-pop'
+              : 'bg-amber-50 border-amber-300 text-amber-950 animate-nudge'
+          }">
+            <p class="font-bold text-sm sm:text-base">${esc(fb.text)}</p>
+            ${
+              state.showIdTranslation && fb.idText
+                ? `<p class="text-xs sm:text-sm font-bold text-amber-900 bg-white/85 border border-amber-300 rounded-xl px-3 py-1.5 mt-2">🇮🇩 ${esc(fb.idText)}</p>`
+                : ''
+            }
+          </div>
+        `
+        : '';
+
+      const nextActionHtml = isDone
+        ? `
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 bg-emerald-100/80 border-2 border-emerald-300 rounded-2xl p-3.5">
+            <span class="font-extrabold text-emerald-950 text-sm">⭐ Adventure ${adv.id} Star Unlocked!</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-replay-adv" class="btn-chunky bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl">
+                ↺ Replay Quest
+              </button>
+              <button type="button" id="btn-next-adv" class="btn-chunky bg-gradient-to-r from-sky-500 to-blue-600 text-white font-quest font-bold text-sm sm:text-base px-5 py-2.5 rounded-xl shadow-[0_4px_0_#1d4ed8]">
+                ${adv.id < 15 ? `Next: Adventure ${adv.id + 1} ➡️` : 'Celebrate Victory! 🏆'}
+              </button>
+            </div>
+          </div>
+        `
+        : '';
+
+      questStageEl.innerHTML = `
+        <section class="bg-white/95 border-4 border-sky-300 rounded-3xl p-4 sm:p-7 shadow-[0_10px_0_#7dd3fc] animate-quest-pop">
+          <!-- Quest Header Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b-2 border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-quest-to-map" class="btn-chunky bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-[0_3px_0_#cbd5e1]">
+                🗺️ Island Map
+              </button>
+              <span class="bg-sky-100 text-sky-900 font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-full">
+                Adventure ${adv.id} / 15 • ${esc(adv.zone)}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-inline-id" class="btn-chunky ${
+                state.showIdTranslation
+                  ? 'bg-amber-300 text-slate-950 border-amber-500'
+                  : 'bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300'
+              } border-2 font-extrabold text-xs px-3 py-2 rounded-xl">
+                🇮🇩 ${state.showIdTranslation ? 'ID: ON' : 'ID: OFF'}
+              </button>
+              <button type="button" id="btn-prev-adv" ${adv.id === 1 ? 'disabled' : ''} class="btn-chunky bg-sky-100 hover:bg-sky-200 disabled:opacity-40 text-sky-950 font-extrabold text-xs px-3 py-2 rounded-xl">
+                ⬅ Prev
+              </button>
+              <button type="button" id="btn-skip-next-adv" class="btn-chunky bg-sky-100 hover:bg-sky-200 text-sky-950 font-extrabold text-xs px-3 py-2 rounded-xl">
+                ${adv.id < 15 ? 'Next ➡' : 'Finish 🏆'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Quest Mission Title & Goal -->
+          <div class="mb-5">
+            <h1 class="font-quest text-2xl sm:text-3xl font-bold text-slate-900 flex items-center gap-2">
+              <span>${adv.icon}</span>
+              <span>${esc(adv.title)}</span>
+            </h1>
+            <p class="text-sm sm:text-base font-bold text-slate-700 mt-1">${esc(adv.goal)}</p>
+            ${
+              state.showIdTranslation
+                ? `<div class="mt-2 bg-amber-100/90 border border-amber-300 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-bold text-amber-950 space-y-0.5">
+                     <p>🇮🇩 <strong>Tujuan Misi:</strong> ${esc(adv.idGoal)}</p>
+                     <p>🇮🇩 <strong>Petunjuk:</strong> ${esc(adv.idHint)}</p>
+                   </div>`
+                : ''
+            }
+          </div>
+
+          <!-- Quest Interactive Stage -->
+          <div>${questBodyHtml}</div>
+
+          <!-- Feedback & Completion Controls -->
+          ${feedbackHtml}
+          ${nextActionHtml}
+        </section>
+      `;
+
+      bindQuestNavEvents(adv.id);
+      bindAdventureSpecificEvents(adv.id);
+    }
+
+    function bindQuestNavEvents(id) {
+      document.getElementById('btn-quest-to-map').addEventListener('click', () => {
+        playSound('tap');
+        state.view = 'map';
+        state.feedback = null;
+        render();
+      });
+
+      document.getElementById('btn-inline-id').addEventListener('click', () => {
+        playSound('tap');
+        state.showIdTranslation = !state.showIdTranslation;
+        render();
+      });
+
+      const prevBtn = document.getElementById('btn-prev-adv');
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          if (id > 1) {
+            playSound('tap');
+            resetAdventureState(id - 1);
+            state.activeAdventureId = id - 1;
+            render();
+          }
+        });
+      }
+
+      const moveForward = () => {
+        playSound('tap');
+        if (id < 15) {
+          resetAdventureState(id + 1);
+          state.activeAdventureId = id + 1;
+          render();
+        } else {
+          state.view = 'victory';
+          render();
+        }
+      };
+
+      document.getElementById('btn-skip-next-adv').addEventListener('click', moveForward);
+      const nextBtn = document.getElementById('btn-next-adv');
+      if (nextBtn) nextBtn.addEventListener('click', moveForward);
+
+      const replayBtn = document.getElementById('btn-replay-adv');
+      if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+          playSound('tap');
+          state.completed[id - 1] = false;
+          resetAdventureState(id);
+          render();
+        });
+      }
+    }
+
+    // =========================================================================
+    // QUEST 1: SUNRISE HARBOR
+    // =========================================================================
+    function renderAdv1SunriseHarbor() {
+      const stages = [
+        { label: 'Early Mist (4:30 AM)', sky: 'from-indigo-900 via-sky-800 to-amber-700', icon: '🌑' },
+        { label: 'Golden Sunrise (6:45 AM)', sky: 'from-sky-300 via-amber-200 to-emerald-200', icon: '🌅' },
+        { label: 'Bright Harbor (8:00 AM)', sky: 'from-sky-400 via-sky-200 to-lime-200', icon: '☀️' }
+      ];
+      const cur = stages[state.a1.sliderVal];
+      const choices = ['Good morning!', 'Good afternoon!', 'Good night!'];
+
+      return `
+        <div class="space-y-4">
+          <div class="rounded-3xl p-5 bg-gradient-to-b ${cur.sky} border-2 border-sky-200 flex items-center justify-between">
+            <div>
+              <span class="bg-white/90 text-slate-900 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full">${cur.label}</span>
+              <p class="mt-2 font-bold text-sm ${state.a1.sliderVal === 0 ? 'text-white' : 'text-slate-900'}">
+                ${state.a1.sliderVal === 0 ? 'Slide right to bring up the morning sun!' : 'The sun is shining over Sunrise Harbor!'}
+              </p>
+            </div>
+            <span class="text-5xl animate-bob">${cur.icon}</span>
+          </div>
+
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5">
+            <label for="a1-slider" class="block text-xs font-extrabold text-amber-950 mb-1.5">
+              Slide to Morning Sun:
+            </label>
+            <input id="a1-slider" type="range" min="0" max="2" step="1" value="${state.a1.sliderVal}" class="quest-slider w-full" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${choices.map(ch => `
+              <button type="button" data-a1-pick="${esc(ch)}" class="a1-pick btn-chunky rounded-2xl p-3.5 border-2 font-extrabold text-base ${
+                state.a1.chosen === ch
+                  ? 'bg-emerald-200 border-emerald-500 text-emerald-950'
+                  : 'bg-white hover:bg-sky-50 border-sky-300 text-slate-800 shadow-[0_4px_0_#38bdf8]'
+              }">
+                <div>${esc(ch)}</div>
+                ${idBadge(ch)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 2: SCHOOL GATE CHECKPOINT
+    // =========================================================================
+    function renderAdv2SchoolGate() {
+      const firstOptions = ['Nice to meet you!', 'Good night!', 'Goodbye!'];
+      const replyOptions = ['Nice to meet you too.', 'Good morning!', 'See you later!'];
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-4 flex items-center gap-4">
+            <span class="text-4xl">🎒👧👦</span>
+            <div>
+              <p class="font-extrabold text-slate-900 text-base">New Classmate at the School Gate</p>
+              <p class="font-bold text-slate-700 text-sm">
+                Step 1: Greet your new classmate. Step 2: Pick the polite reply!
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-xs font-extrabold uppercase text-sky-800 mb-2">1. First Greeting:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              ${firstOptions.map(op => `
+                <button type="button" data-a2-first="${esc(op)}" class="a2-first btn-chunky rounded-2xl p-3 border-2 font-extrabold text-sm sm:text-base ${
+                  state.a2.chosenFirst === op
+                    ? 'bg-amber-300 border-amber-600 text-slate-950'
+                    : 'bg-white hover:bg-amber-50 border-amber-300 text-slate-800 shadow-[0_3px_0_#f59e0b]'
+                }">
+                  <div>${esc(op)}</div>
+                  ${idBadge(op)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <p class="text-xs font-extrabold uppercase text-emerald-800 mb-2">2. Friend's Reply:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              ${replyOptions.map(op => `
+                <button type="button" data-a2-reply="${esc(op)}" class="a2-reply btn-chunky rounded-2xl p-3 border-2 font-extrabold text-sm sm:text-base ${
+                  state.a2.chosenReply === op
+                    ? 'bg-emerald-200 border-emerald-500 text-emerald-950'
+                    : 'bg-white hover:bg-emerald-50 border-emerald-300 text-slate-800 shadow-[0_3px_0_#10b981]'
+                }">
+                  <div>${esc(op)}</div>
+                  ${idBadge(op)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 3: SUNNY PLAYGROUND BRIDGE
+    // =========================================================================
+    function renderAdv3PlaygroundBridge() {
+      const replies = ["I'm fine, thank you.", "I'm good.", 'Good night!'];
+      return `
+        <div class="space-y-4">
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-extrabold text-slate-900">Bridge Guardian asks:</p>
+              <p class="font-quest text-xl font-bold text-sky-800">"How are you today?"</p>
+              ${idBadge('How are you today?')}
+            </div>
+            <button type="button" id="btn-a3-ask" class="btn-chunky bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm px-4 py-2.5 rounded-2xl shadow-[0_3px_0_#0369a1]">
+              🔊 Ask in English
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${replies.map(rep => `
+              <button type="button" data-a3-rep="${esc(rep)}" class="a3-rep btn-chunky rounded-2xl p-3.5 border-2 font-extrabold text-base ${
+                state.a3.chosenReply === rep
+                  ? 'bg-emerald-200 border-emerald-500 text-emerald-950'
+                  : 'bg-white hover:bg-sky-50 border-sky-300 text-slate-800 shadow-[0_4px_0_#38bdf8]'
+              }">
+                <div>${esc(rep)}</div>
+                ${idBadge(rep)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 4: AFTERNOON MARKET TRAIL
+    // =========================================================================
+    function renderAdv4MarketTrail() {
+      const choices = ['Good afternoon!', 'Good morning!', 'Good night!'];
+      return `
+        <div class="space-y-4">
+          <div class="bg-orange-50 border-2 border-orange-300 rounded-3xl p-4 flex items-center justify-between gap-3">
+            <div>
+              <span class="bg-orange-200 text-orange-950 font-extrabold text-xs px-3 py-1 rounded-full">☀️ 1:30 PM Market Stall</span>
+              <p class="font-bold text-slate-800 text-sm sm:text-base mt-2">
+                Fruit Seller waves: "Welcome to the market! How do you greet me in the afternoon?"
+              </p>
+            </div>
+            <span class="text-4xl">${state.a4.stallOpen ? '🍎🥭🛍️' : '🎪'}</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${choices.map(ch => `
+              <button type="button" data-a4-pick="${esc(ch)}" class="a4-pick btn-chunky rounded-2xl p-3.5 border-2 font-extrabold text-base ${
+                state.a4.chosen === ch
+                  ? 'bg-emerald-200 border-emerald-500 text-emerald-950'
+                  : 'bg-white hover:bg-amber-50 border-amber-300 text-slate-800 shadow-[0_4px_0_#f59e0b]'
+              }">
+                <div>${esc(ch)}</div>
+                ${idBadge(ch)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 5: ECHO CAVERN
+    // =========================================================================
+    function renderAdv5EchoCavern() {
+      const echoes = ['Good morning!', 'Good afternoon!', 'Good evening!', 'Nice to meet you!'];
+      return `
+        <div class="space-y-4">
+          <div class="bg-indigo-950 text-white rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3 border-2 border-indigo-400">
+            <div>
+              <span class="text-xs font-extrabold uppercase text-amber-300">Echo Call</span>
+              <p class="font-quest text-xl sm:text-2xl font-bold">
+                Catch: <span class="text-emerald-300 underline">${esc(state.a5.target)}</span>
+              </p>
+              ${idBadge(state.a5.target)}
+            </div>
+            <button type="button" id="btn-a5-echo" class="btn-chunky bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm px-4 py-2.5 rounded-2xl shadow-[0_3px_0_#d97706]">
+              🔊 Hear Echo
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${echoes.map(ec => `
+              <button type="button" data-a5-orb="${esc(ec)}" class="a5-orb btn-chunky rounded-2xl p-4 border-2 font-extrabold text-base ${
+                state.a5.caught === ec
+                  ? 'bg-emerald-200 border-emerald-500 text-emerald-950'
+                  : 'bg-sky-50 hover:bg-sky-100 border-sky-300 text-slate-900 shadow-[0_4px_0_#0284c7]'
+              }">
+                <div>🦇 ${esc(ec)}</div>
+                ${idBadge(ec)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 6: MOOD CRYSTAL CAVE
+    // =========================================================================
+    const CRYSTALS = [
+      { gem: '💛', mood: 'Happy & Fine', clue: 'Friend asks "How are you?" and you feel fine & grateful.', right: "I'm fine, thank you." },
+      { gem: '💚', mood: 'Cheerful & Good', clue: 'Friend asks "How are you today?" and you give a cheerful short reply.', right: "I'm good." },
+      { gem: '💙', mood: 'First Hello', clue: 'You meet a friend for the first time.', right: 'Nice to meet you!' }
+    ];
+
+    function renderAdv6MoodCrystalCave() {
+      const cr = CRYSTALS[state.a6.crystalIdx];
+      const options = ["I'm fine, thank you.", "I'm good.", 'Nice to meet you!'];
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap gap-2">
+            ${CRYSTALS.map((c, idx) => `
+              <button type="button" data-a6-gem="${idx}" class="a6-gem btn-chunky px-3.5 py-2 rounded-2xl border-2 font-extrabold text-xs sm:text-sm ${
+                state.a6.crystalIdx === idx
+                  ? 'bg-amber-300 border-amber-600 text-slate-950'
+                  : 'bg-white hover:bg-amber-50 border-amber-200 text-slate-800'
+              }">
+                ${c.gem} ${esc(c.mood)}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="bg-purple-50 border-2 border-purple-200 rounded-3xl p-4 flex items-center gap-3.5">
+            <span class="text-4xl animate-bob">${cr.gem}</span>
+            <p class="font-bold text-slate-800 text-sm sm:text-base">${esc(cr.clue)}</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${options.map(op => `
+              <button type="button" data-a6-ans="${esc(op)}" class="a6-ans btn-chunky rounded-2xl p-3.5 border-2 font-extrabold text-sm sm:text-base ${
+                state.a6.chosen === op
+                  ? 'bg-emerald-200 border-emerald-500 text-emerald-950'
+                  : 'bg-white hover:bg-sky-50 border-sky-300 text-slate-800 shadow-[0_4px_0_#38bdf8]'
+              }">
+                <div>💎 ${esc(op)}</div>
+                ${idBadge(op)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 7: SUNSET PIER
+    // =========================================================================
+    function renderAdv7SunsetPier() {
+      const choices = ['Good evening!', 'Good morning!', 'Good night!'];
+      return `
+        <div class="space-y-4">
+          <div class="rounded-3xl p-5 bg-gradient-to-r from-indigo-800 via-orange-500 to-amber-300 text-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-quest text-xl font-bold">Sunset Pier Lanterns</p>
+              <p class="text-sm font-bold">It is evening as you arrive at the pier and meet a friend.</p>
+            </div>
+            <button type="button" id="btn-a7-lanterns" class="btn-chunky bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-sm px-4 py-2.5 rounded-2xl shadow-[0_3px_0_#b45309]">
+              ${state.a7.lanternsLit ? '🏮 Lanterns Glowing!' : '🏮 Light Lanterns'}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${choices.map(ch => `
+              <button type="button" data-a7-pick="${esc(ch)}" class="a7-pick btn-chunky rounded-2xl p-3.5 border-2 font-extrabold text-base ${
+                state.a7.chosen === ch
+                  ? 'bg-emerald-200 border-emerald-500 text-emerald-950'
+                  : 'bg-white hover:bg-sky-50 border-sky-300 text-slate-800 shadow-[0_4px_0_#38bdf8]'
+              }">
+                <div>${esc(ch)}</div>
+                ${idBadge(ch)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 8: BUDI & SITA TREEHOUSE
+    // =========================================================================
+    function renderAdv8BudiSitaTreehouse() {
+      const choicesA = ["I'm fine, thank you. And you?", 'Good night!', 'Bye!'];
+      const choicesB = ['See you at school!', 'Good evening!', 'Nice to meet you too.'];
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-4 space-y-2.5 text-sm font-bold text-slate-800">
+            <p class="bg-white p-3 rounded-2xl border border-emerald-100">
+              <span class="text-sky-700 font-extrabold">Budi:</span> "Good morning, Sita. How are you today?"
+            </p>
+            <p class="bg-white p-3 rounded-2xl border border-emerald-100">
+              <span class="text-pink-700 font-extrabold">Sita:</span> "<span class="bg-amber-200 px-2 py-0.5 rounded-lg">${state.a8.bubbleA ? esc(state.a8.bubbleA) : '____'}</span>"
+            </p>
+            <p class="bg-white p-3 rounded-2xl border border-emerald-100">
+              <span class="text-sky-700 font-extrabold">Budi:</span> "I'm fine, too. <span class="bg-sky-200 px-2 py-0.5 rounded-lg">${state.a8.bubbleB ? esc(state.a8.bubbleB) : '____'}</span>"
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <p class="text-xs font-extrabold uppercase text-pink-700">1. Sita's Reply:</p>
+              ${choicesA.map(c => `
+                <button type="button" data-a8-a="${esc(c)}" class="a8-a btn-chunky w-full text-left rounded-2xl p-3 border-2 font-extrabold text-sm ${
+                  state.a8.bubbleA === c ? 'bg-amber-300 border-amber-600' : 'bg-white hover:bg-amber-50 border-amber-200'
+                }">
+                  <div>${esc(c)}</div>
+                  ${idBadge(c)}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-xs font-extrabold uppercase text-sky-700">2. Budi's School Parting:</p>
+              ${choicesB.map(c => `
+                <button type="button" data-a8-b="${esc(c)}" class="a8-b btn-chunky w-full text-left rounded-2xl p-3 border-2 font-extrabold text-sm ${
+                  state.a8.bubbleB === c ? 'bg-emerald-200 border-emerald-500' : 'bg-white hover:bg-emerald-50 border-emerald-200'
+                }">
+                  <div>${esc(c)}</div>
+                  ${idBadge(c)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 9: WORD-CARRIAGE EXPRESS
+    // =========================================================================
+    function renderAdv9WordCarriage() {
+      const cars = ['later', 'See', 'you', 'morning'];
+      const connected = state.a9.coupled.map(i => cars[i]);
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-4">
+            <p class="text-xs font-extrabold uppercase text-sky-800 mb-2">
+              Build: <strong>See you later</strong> ${state.showIdTranslation ? '<span class="text-amber-900">(🇮🇩 Sampai jumpa nanti)</span>' : ''}
+            </p>
+            <div class="flex flex-wrap items-center gap-2 min-h-[54px] bg-white rounded-2xl p-3 border-2 border-dashed border-sky-300">
+              <span class="bg-rose-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl">🚂 EXPRESS</span>
+              ${
+                connected.length > 0
+                  ? connected.map(w => `<span class="bg-amber-300 text-slate-950 font-extrabold text-sm px-3.5 py-2 rounded-xl border-2 border-amber-500">🚃 ${esc(w)}</span>`).join('')
+                  : '<span class="text-slate-400 font-bold text-sm">Tap word carriages below...</span>'
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            ${cars.map((w, idx) => {
+              const used = state.a9.coupled.includes(idx);
+              return `
+                <button type="button" data-a9-car="${idx}" ${used ? 'disabled' : ''} class="a9-car btn-chunky px-4 py-3 rounded-2xl border-2 font-extrabold text-base ${
+                  used ? 'bg-slate-100 border-slate-200 text-slate-300' : 'bg-white hover:bg-sky-50 border-sky-300 text-slate-900 shadow-[0_4px_0_#38bdf8]'
+                }">
+                  🚃 ${esc(w)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex gap-2.5">
+            <button type="button" id="btn-a9-clear" class="btn-chunky bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-sm px-4 py-2.5 rounded-2xl">
+              ↺ Uncouple
+            </button>
+            <button type="button" id="btn-a9-check" class="btn-chunky bg-emerald-500 hover:bg-emerald-600 text-white font-quest font-bold text-base px-5 py-2.5 rounded-2xl shadow-[0_4px_0_#047857]">
+              🚂 Depart Train!
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 10: FLOATING SKY BUBBLES
+    // =========================================================================
+    const SKY_BUBBLE_POOL = [
+      { id: 'sb1', text: 'Goodbye!', parting: true },
+      { id: 'sb2', text: 'Good morning!', parting: false },
+      { id: 'sb3', text: 'See you later!', parting: true },
+      { id: 'sb4', text: 'Hello!', parting: false }
+    ];
+
+    function renderAdv10SkyBubbles() {
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5">
+            <span class="font-bold text-slate-800 text-sm">Pop BOTH parting bubbles!</span>
+            <span class="bg-white border border-sky-300 text-sky-900 font-extrabold text-xs px-3 py-1 rounded-full">
+              Popped: ${state.a10.popped.length} / 2
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            ${SKY_BUBBLE_POOL.map(b => {
+              const popped = state.a10.popped.includes(b.id);
+              return `
+                <button type="button" data-a10-b="${b.id}" ${popped ? 'disabled' : ''} class="a10-b btn-chunky rounded-3xl p-4 min-h-[115px] border-2 font-extrabold text-sm sm:text-base flex flex-col items-center justify-center ${
+                  popped
+                    ? 'bg-emerald-100 border-emerald-400 text-emerald-950'
+                    : 'bg-gradient-to-b from-sky-100 to-cyan-200 hover:from-amber-100 hover:to-yellow-200 border-sky-400 text-slate-900 shadow-[0_4px_0_#0284c7]'
+                }">
+                  <span class="text-2xl mb-1">${popped ? '✨' : '🫧'}</span>
+                  <div>${esc(b.text)}</div>
+                  ${idBadge(b.text)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 11: STARLIGHT CAMPFIRE
+    // =========================================================================
+    function renderAdv11StarlightCampfire() {
+      const choices = ['Good night!', 'Good morning!', 'Good afternoon!'];
+      return `
+        <div class="space-y-4">
+          <div class="rounded-3xl p-5 bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900 text-white border-2 border-indigo-400 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-quest text-xl font-bold text-amber-200">
+                ${state.a11.starsLit ? '✨⭐ Stars Shining Over Camp! ⭐✨' : '🏕️ Night Ridge Campfire'}
+              </p>
+              <p class="text-sm font-bold text-indigo-200 mt-1">
+                It is bedtime at the camp. Say the right night parting greeting!
+              </p>
+            </div>
+            <span class="text-4xl animate-bob">🔥🌙</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${choices.map(ch => `
+              <button type="button" data-a11-pick="${esc(ch)}" class="a11-pick btn-chunky rounded-2xl p-3.5 border-2 font-extrabold text-base ${
+                state.a11.chosen === ch
+                  ? 'bg-emerald-200 border-emerald-500 text-emerald-950'
+                  : 'bg-white hover:bg-sky-50 border-sky-300 text-slate-800 shadow-[0_4px_0_#38bdf8]'
+              }">
+                <div>${esc(ch)}</div>
+                ${idBadge(ch)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 12: DOORBELL TOWER
+    // =========================================================================
+    function renderAdv12DoorbellTower() {
+      const choices = ['Bye! See you!', 'Good night! Sleep tight.', 'Nice to meet you too.'];
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-5 bg-amber-50 border-2 border-amber-300 rounded-3xl p-4 text-center space-y-2.5">
+            <div class="text-4xl">${state.a12.bellRang ? '🎒👋' : '🔔🗼'}</div>
+            ${
+              !state.a12.bellRang
+                ? `<p class="font-bold text-slate-800 text-sm">Ring the tower bell to see who is leaving!</p>
+                   <button type="button" id="btn-a12-bell" class="btn-chunky bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm px-4 py-2.5 rounded-2xl shadow-[0_3px_0_#d97706]">
+                     🔔 Ring Bell
+                   </button>`
+                : `<p class="font-bold text-slate-800 text-sm">Your friend is heading home after playing!</p>`
+            }
+          </div>
+
+          <div class="md:col-span-7 grid grid-cols-1 gap-2.5">
+            ${choices.map(ch => `
+              <button type="button" data-a12-pick="${esc(ch)}" class="a12-pick btn-chunky rounded-2xl p-3.5 border-2 font-extrabold text-base ${
+                state.a12.chosen === ch
+                  ? 'bg-emerald-200 border-emerald-500 text-emerald-950'
+                  : 'bg-white hover:bg-sky-50 border-sky-300 text-slate-800 shadow-[0_4px_0_#38bdf8]'
+              }">
+                <div>${esc(ch)}</div>
+                ${idBadge(ch)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 13: ANCIENT MEMORY STONES
+    // =========================================================================
+    const STONE_CARDS = [
+      { id: 0, pair: 'hi', label: 'Hello!' },
+      { id: 1, pair: 'hi', label: 'Hi!' },
+      { id: 2, pair: 'bye', label: 'Goodbye!' },
+      { id: 3, pair: 'bye', label: 'Bye!' }
+    ];
+
+    function renderAdv13MemoryStones() {
+      return `
+        <div class="space-y-4">
+          <p class="font-bold text-slate-700 text-sm">
+            Match the 2 pairs of greeting &amp; parting stones! (Matched: <strong>${state.a13.matched.length} / 2</strong>)
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            ${STONE_CARDS.map(card => {
+              const isMatched = state.a13.matched.includes(card.pair);
+              const isOpen = isMatched || state.a13.flipped.includes(card.id);
+              return `
+                <button type="button" data-a13-stone="${card.id}" ${isMatched ? 'disabled' : ''} class="a13-stone btn-chunky rounded-3xl p-4 min-h-[112px] border-2 font-extrabold text-base flex flex-col items-center justify-center ${
+                  isMatched
+                    ? 'bg-emerald-100 border-emerald-400 text-emerald-950'
+                    : isOpen
+                      ? 'bg-amber-100 border-amber-400 text-slate-900'
+                      : 'bg-gradient-to-br from-sky-400 to-blue-500 text-white border-blue-600 shadow-[0_4px_0_#1d4ed8]'
+                }">
+                  ${
+                    isOpen
+                      ? `<div>${esc(card.label)}</div>${idBadge(card.label)}`
+                      : `<span class="text-2xl">🪨</span><span class="text-xs mt-1">Flip</span>`
+                  }
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 14: CLOCKWORK LOOKOUT
+    // =========================================================================
+    const CLOCK_MODES = {
+      morning: { label: 'Morning Gear (8:00 AM)', right: 'Good morning!' },
+      afternoon: { label: 'Afternoon Gear (2:30 PM)', right: 'Good afternoon!' },
+      night: { label: 'Night Gear (9:00 PM)', right: 'Good night!' }
+    };
+
+    function renderAdv14ClockworkLookout() {
+      const cur = CLOCK_MODES[state.a14.mode];
+      const choices = ['Good morning!', 'Good afternoon!', 'Good night!'];
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap gap-2">
+            ${Object.entries(CLOCK_MODES).map(([key, item]) => `
+              <button type="button" data-a14-mode="${key}" class="a14-mode btn-chunky px-3.5 py-2 rounded-2xl border-2 font-extrabold text-xs sm:text-sm ${
+                state.a14.mode === key
+                  ? 'bg-sky-500 text-white border-sky-700'
+                  : 'bg-white hover:bg-sky-50 border-sky-200 text-slate-800'
+              }">
+                ⏰ ${esc(item.label)}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${choices.map(ch => `
+              <button type="button" data-a14-pick="${esc(ch)}" class="a14-pick btn-chunky rounded-2xl p-3.5 border-2 font-extrabold text-base ${
+                state.a14.chosen === ch
+                  ? 'bg-emerald-200 border-emerald-500 text-emerald-950'
+                  : 'bg-white hover:bg-sky-50 border-sky-300 text-slate-800 shadow-[0_4px_0_#38bdf8]'
+              }">
+                <div>${esc(ch)}</div>
+                ${idBadge(ch)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // QUEST 15: GRAND FAREWELL LIGHTHOUSE
+    // =========================================================================
+    function renderAdv15Lighthouse() {
+      const litBoth = state.a15.greetingDone && state.a15.partingDone;
+      return `
+        <div class="space-y-4">
+          <div class="rounded-3xl p-5 bg-gradient-to-r from-sky-900 via-indigo-900 to-slate-900 text-white flex flex-wrap items-center justify-between gap-4 border-2 border-amber-300">
+            <div>
+              <p class="font-quest text-xl sm:text-2xl font-bold text-amber-300">
+                ${litBoth ? '🗼✨ Grand Beacon Shining Bright!' : '🗼 Grand Farewell Lighthouse'}
+              </p>
+              <p class="text-sm font-bold text-sky-100 mt-1">
+                Complete BOTH beacon switches: 1) Greeting, then 2) Parting!
+              </p>
+            </div>
+            <span class="text-5xl ${litBoth ? 'animate-beacon rounded-full' : ''}">🗼</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <button type="button" id="btn-a15-greet" class="btn-chunky rounded-2xl p-4 border-2 font-extrabold text-base ${
+              state.a15.greetingDone
+                ? 'bg-emerald-200 border-emerald-500 text-emerald-950'
+                : 'bg-white hover:bg-sky-50 border-sky-300 text-slate-900 shadow-[0_4px_0_#38bdf8]'
+            }">
+              <div>1. Switch: "Good morning! How are you?"</div>
+              ${idBadge('Good morning!')}
+              ${idBadge('How are you?')}
+            </button>
+
+            <button type="button" id="btn-a15-part" class="btn-chunky rounded-2xl p-4 border-2 font-extrabold text-base ${
+              state.a15.partingDone
+                ? 'bg-emerald-200 border-emerald-500 text-emerald-950'
+                : 'bg-white hover:bg-amber-50 border-amber-300 text-slate-900 shadow-[0_4px_0_#f59e0b]'
+            }">
+              <div>2. Switch: "See you later! Bye!"</div>
+              ${idBadge('See you later!')}
+              ${idBadge('Bye!')}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ADVENTURE EVENT BINDERS
+    // =========================================================================
+    function bindAdventureSpecificEvents(id) {
+      if (id === 1) {
+        const slider = document.getElementById('a1-slider');
+        if (slider) {
+          slider.addEventListener('input', e => {
+            playSound('tap');
+            state.a1.sliderVal = Number(e.target.value);
+            state.a1.chosen = '';
+            state.feedback = null;
+            render();
+          });
+        }
+        document.querySelectorAll('.a1-pick').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pick = btn.getAttribute('data-a1-pick');
+            state.a1.chosen = pick;
+            if (state.a1.sliderVal >= 1 && pick === 'Good morning!') {
+              completeAdventure(1, 'Awesome! You greeted the dawn harbor with "Good morning!"', 'Hebat! Kamu menyapa pelabuhan fajar dengan "Good morning!"', pick);
+            } else if (state.a1.sliderVal === 0) {
+              nudgeAdventure('Slide the sky toward sunrise first, then pick "Good morning!"', 'Geser penggeser ke arah matahari terbit dulu, lalu pilih "Good morning!"');
+            } else {
+              nudgeAdventure('For morning arrival at Sunrise Harbor, pick "Good morning!"', 'Untuk tiba di waktu pagi, pilih "Good morning!"');
+            }
+          });
+        });
+      }
+
+      if (id === 2) {
+        document.querySelectorAll('.a2-first').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playSound('tap');
+            state.a2.chosenFirst = btn.getAttribute('data-a2-first');
+            state.feedback = null;
+            render();
+          });
+        });
+        document.querySelectorAll('.a2-reply').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rep = btn.getAttribute('data-a2-reply');
+            state.a2.chosenReply = rep;
+            if (state.a2.chosenFirst === 'Nice to meet you!' && rep === 'Nice to meet you too.') {
+              completeAdventure(2, 'Great job! "Nice to meet you!" pairs with "Nice to meet you too."', 'Bagus sekali! "Nice to meet you!" berpasangan dengan "Nice to meet you too."', 'Nice to meet you! Nice to meet you too.');
+            } else {
+              nudgeAdventure('Start with "Nice to meet you!" and reply "Nice to meet you too."', 'Mulai dengan "Nice to meet you!" dan balas "Nice to meet you too."');
+            }
+          });
+        });
+      }
+
+      if (id === 3) {
+        const askBtn = document.getElementById('btn-a3-ask');
+        if (askBtn) {
+          askBtn.addEventListener('click', () => {
+            state.a3.asked = true;
+            speakEnglish('How are you today?', askBtn);
+          });
+        }
+        document.querySelectorAll('.a3-rep').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rep = btn.getAttribute('data-a3-rep');
+            state.a3.chosenReply = rep;
+            if (rep === "I'm fine, thank you." || rep === "I'm good.") {
+              completeAdventure(3, `Bridge crossed! "${rep}" is a great reply to "How are you today?"`, `Jembatan terbuka! "${rep}" adalah jawaban yang tepat untuk "How are you today?"`, rep);
+            } else {
+              nudgeAdventure('When someone asks "How are you today?", answer "I\'m fine, thank you." or "I\'m good."', 'Saat ditanya "How are you today?", jawab "I\'m fine, thank you." atau "I\'m good."');
+            }
+          });
+        });
+      }
+
+      if (id === 4) {
+        document.querySelectorAll('.a4-pick').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ch = btn.getAttribute('data-a4-pick');
+            state.a4.chosen = ch;
+            if (ch === 'Good afternoon!') {
+              state.a4.stallOpen = true;
+              completeAdventure(4, 'The afternoon market stall opens! "Good afternoon!" fits the afternoon.', 'Kios pasar siang/sore terbuka! "Good afternoon!" cocok untuk waktu siang/sore.', ch);
+            } else {
+              nudgeAdventure('It is afternoon at the market — pick "Good afternoon!"', 'Sekarang waktu siang/sore di pasar — pilih "Good afternoon!"');
+            }
+          });
+        });
+      }
+
+      if (id === 5) {
+        const echoBtn = document.getElementById('btn-a5-echo');
+        if (echoBtn) {
+          echoBtn.addEventListener('click', () => speakEnglish(state.a5.target, echoBtn));
+        }
+        document.querySelectorAll('.a5-orb').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const orb = btn.getAttribute('data-a5-orb');
+            state.a5.caught = orb;
+            if (orb === state.a5.target) {
+              completeAdventure(5, `Echo caught! You matched "${orb}"!`, `Gema tertangkap! Kamu mencocokkan "${orb}"!`, orb);
+            } else {
+              nudgeAdventure(`Listen for "${state.a5.target}" and tap that echo orb!`, `Dengarkan "${state.a5.target}" lalu ketuk gelembung gema yang sama!`);
+            }
+          });
+        });
+      }
+
+      if (id === 6) {
+        document.querySelectorAll('.a6-gem').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playSound('tap');
+            state.a6.crystalIdx = Number(btn.getAttribute('data-a6-gem'));
+            state.a6.chosen = '';
+            state.feedback = null;
+            render();
+          });
+        });
+        document.querySelectorAll('.a6-ans').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ans = btn.getAttribute('data-a6-ans');
+            state.a6.chosen = ans;
+            const right = CRYSTALS[state.a6.crystalIdx].right;
+            if (ans === right) {
+              completeAdventure(6, `Crystal glowing! "${ans}" matches this feeling.`, `Kristal menyala! "${ans}" sesuai dengan perasaan ini.`, ans);
+            } else {
+              nudgeAdventure(`For this crystal mood, try "${right}".`, `Untuk suasana kristal ini, coba pilih "${right}".`);
+            }
+          });
+        });
+      }
+
+      if (id === 7) {
+        const lanBtn = document.getElementById('btn-a7-lanterns');
+        if (lanBtn) {
+          lanBtn.addEventListener('click', () => {
+            playSound('tap');
+            state.a7.lanternsLit = true;
+            render();
+          });
+        }
+        document.querySelectorAll('.a7-pick').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ch = btn.getAttribute('data-a7-pick');
+            state.a7.chosen = ch;
+            if (ch === 'Good evening!') {
+              state.a7.lanternsLit = true;
+              completeAdventure(7, 'Lanterns aglow! "Good evening!" is used when meeting in the evening.', 'Lentera bersinar! "Good evening!" dipakai saat bertemu di waktu sore/malam.', ch);
+            } else {
+              nudgeAdventure('At sunset on the pier, say "Good evening!"', 'Saat senja di dermaga, ucapkan "Good evening!"');
+            }
+          });
+        });
+      }
+
+      if (id === 8) {
+        document.querySelectorAll('.a8-a').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playSound('tap');
+            state.a8.bubbleA = btn.getAttribute('data-a8-a');
+            if (state.a8.bubbleA === "I'm fine, thank you. And you?" && state.a8.bubbleB === 'See you at school!') {
+              completeAdventure(8, 'Budi & Sita are ready for school! Great dialogue work!', 'Budi & Sita siap ke sekolah! Hebat melengkapi percakapan!', "I'm fine, thank you. And you? See you at school!");
+            } else {
+              state.feedback = null;
+              render();
+            }
+          });
+        });
+        document.querySelectorAll('.a8-b').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playSound('tap');
+            state.a8.bubbleB = btn.getAttribute('data-a8-b');
+            if (state.a8.bubbleA === "I'm fine, thank you. And you?" && state.a8.bubbleB === 'See you at school!') {
+              completeAdventure(8, 'Budi & Sita are ready for school! Great dialogue work!', 'Budi & Sita siap ke sekolah! Hebat melengkapi percakapan!', "I'm fine, thank you. And you? See you at school!");
+            } else {
+              state.feedback = null;
+              render();
+            }
+          });
+        });
+      }
+
+      if (id === 9) {
+        const cars = ['later', 'See', 'you', 'morning'];
+        document.querySelectorAll('.a9-car').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playSound('tap');
+            const idx = Number(btn.getAttribute('data-a9-car'));
+            if (!state.a9.coupled.includes(idx)) {
+              state.a9.coupled.push(idx);
+              render();
+            }
+          });
+        });
+        const clear9 = document.getElementById('btn-a9-clear');
+        if (clear9) {
+          clear9.addEventListener('click', () => {
+            playSound('tap');
+            state.a9.coupled = [];
+            render();
+          });
+        }
+        const check9 = document.getElementById('btn-a9-check');
+        if (check9) {
+          check9.addEventListener('click', () => {
+            const built = state.a9.coupled.map(i => cars[i]).join(' ');
+            if (built === 'See you later') {
+              completeAdventure(9, 'All aboard! "See you later" means until next time.', 'Kereta berangkat! "See you later" artinya sampai jumpa nanti.', built);
+            } else {
+              nudgeAdventure('Connect the carriages in order: See -> you -> later.', 'Hubungkan gerbong secara berurutan: See -> you -> later.');
+            }
+          });
+        }
+      }
+
+      if (id === 10) {
+        document.querySelectorAll('.a10-b').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const bid = btn.getAttribute('data-a10-b');
+            const item = SKY_BUBBLE_POOL.find(x => x.id === bid);
+            if (!item || state.a10.popped.includes(bid)) return;
+            if (item.parting) {
+              playSound('tap');
+              state.a10.popped.push(bid);
+              state.feedback = null;
+              if (state.a10.popped.length === 2) {
+                completeAdventure(10, 'Both parting bubbles popped! "Goodbye!" and "See you later!" are parting phrases.', 'Kedua gelembung perpisahan pecah! "Goodbye!" dan "See you later!" adalah salam perpisahan.', 'Goodbye! See you later!');
+              } else {
+                render();
+              }
+            } else {
+              nudgeAdventure(`"${item.text}" is a greeting, not a parting phrase. Pop the parting bubbles!`, `"${item.text}" adalah sapaan, bukan salam perpisahan. Pecahkan gelembung perpisahan!`);
+            }
+          });
+        });
+      }
+
+      if (id === 11) {
+        document.querySelectorAll('.a11-pick').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ch = btn.getAttribute('data-a11-pick');
+            state.a11.chosen = ch;
+            if (ch === 'Good night!') {
+              state.a11.starsLit = true;
+              completeAdventure(11, 'Sweet dreams! Say "Good night!" at night before sleeping.', 'Selamat beristirahat! Ucapkan "Good night!" saat malam hari sebelum tidur.', ch);
+            } else {
+              nudgeAdventure('Before sleeping under the stars, pick "Good night!"', 'Sebelum tidur di bawah bintang, pilih "Good night!"');
+            }
+          });
+        });
+      }
+
+      if (id === 12) {
+        const bellBtn = document.getElementById('btn-a12-bell');
+        if (bellBtn) {
+          bellBtn.addEventListener('click', () => {
+            playSound('tap');
+            state.a12.bellRang = true;
+            render();
+          });
+        }
+        document.querySelectorAll('.a12-pick').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ch = btn.getAttribute('data-a12-pick');
+            state.a12.chosen = ch;
+            if (ch === 'Bye! See you!') {
+              state.a12.bellRang = true;
+              completeAdventure(12, 'Polite farewell at the tower gate! "Bye! See you!"', 'Salam perpisahan yang ramah di gerbang menara! "Bye! See you!"', ch);
+            } else {
+              nudgeAdventure('When a friend heads home after playing, say "Bye! See you!"', 'Saat teman pulang setelah bermain, ucapkan "Bye! See you!"');
+            }
+          });
+        });
+      }
+
+      if (id === 13) {
+        document.querySelectorAll('.a13-stone').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sid = Number(btn.getAttribute('data-a13-stone'));
+            const card = STONE_CARDS[sid];
+            if (!card || state.a13.matched.includes(card.pair) || state.a13.flipped.includes(sid)) return;
+            playSound('tap');
+            state.a13.flipped.push(sid);
+
+            if (state.a13.flipped.length === 2) {
+              const [firstId, secondId] = state.a13.flipped;
+              const c1 = STONE_CARDS[firstId];
+              const c2 = STONE_CARDS[secondId];
+              if (c1.pair === c2.pair) {
+                state.a13.matched.push(c1.pair);
+                state.a13.flipped = [];
+                if (state.a13.matched.length === 2) {
+                  completeAdventure(13, 'Ancient memory stones matched! Hello/Hi and Goodbye/Bye!', 'Batu ingatan cocok semua! Hello/Hi dan Goodbye/Bye!', 'Hello! Hi! Goodbye! Bye!');
+                  return;
+                }
+              } else {
+                render();
+                setTimeout(() => {
+                  state.a13.flipped = [];
+                  render();
+                }, 650);
+                return;
+              }
+            }
+            render();
+          });
+        });
+      }
+
+      if (id === 14) {
+        document.querySelectorAll('.a14-mode').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playSound('tap');
+            state.a14.mode = btn.getAttribute('data-a14-mode');
+            state.a14.chosen = '';
+            state.feedback = null;
+            render();
+          });
+        });
+        document.querySelectorAll('.a14-pick').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ch = btn.getAttribute('data-a14-pick');
+            state.a14.chosen = ch;
+            const right = CLOCK_MODES[state.a14.mode].right;
+            if (ch === right) {
+              completeAdventure(14, `Clockwork aligned! "${ch}" fits ${CLOCK_MODES[state.a14.mode].label}.`, `Jam selaras! "${ch}" sesuai untuk ${CLOCK_MODES[state.a14.mode].label}.`, ch);
+            } else {
+              nudgeAdventure(`For ${CLOCK_MODES[state.a14.mode].label}, choose "${right}".`, `Untuk ${CLOCK_MODES[state.a14.mode].label}, pilih "${right}".`);
+            }
+          });
+        });
+      }
+
+      if (id === 15) {
+        const gBtn = document.getElementById('btn-a15-greet');
+        if (gBtn) {
+          gBtn.addEventListener('click', () => {
+            playSound('tap');
+            state.a15.greetingDone = true;
+            speakEnglish('Good morning! How are you?');
+            if (state.a15.greetingDone && state.a15.partingDone) {
+              completeAdventure(15, 'The Grand Farewell Lighthouse shines! You completed all 15 Island Adventures!', 'Mercusuar Perpisahan Agung menyala! Kamu menyelesaikan semua 15 Petualangan Pulau!', 'Good morning! How are you? See you later! Bye!');
+            } else {
+              render();
+            }
+          });
+        }
+        const pBtn = document.getElementById('btn-a15-part');
+        if (pBtn) {
+          pBtn.addEventListener('click', () => {
+            playSound('tap');
+            state.a15.partingDone = true;
+            speakEnglish('See you later! Bye!');
+            if (state.a15.greetingDone && state.a15.partingDone) {
+              completeAdventure(15, 'The Grand Farewell Lighthouse shines! You completed all 15 Island Adventures!', 'Mercusuar Perpisahan Agung menyala! Kamu menyelesaikan semua 15 Petualangan Pulau!', 'Good morning! How are you? See you later! Bye!');
+            } else {
+              render();
+            }
+          });
+        }
+      }
+    }
+
+    // =========================================================================
+    // VICTORY CELEBRATION VIEW
+    // =========================================================================
+    function renderVictoryView() {
+      const stars = state.completed.filter(Boolean).length;
+      questStageEl.innerHTML = `
+        <section class="bg-white/95 border-4 border-amber-300 rounded-3xl p-6 sm:p-8 shadow-[0_10px_0_#facc15] text-center space-y-5 animate-quest-pop">
+          <div class="text-6xl animate-bob">🏆</div>
+          <h1 class="font-quest text-3xl sm:text-4xl font-bold text-slate-900">
+            Greeting Island Champion!
+          </h1>
+          <p class="font-bold text-slate-700 text-base max-w-xl mx-auto">
+            You earned <span class="text-amber-600 font-extrabold">${stars} / 15 Stars</span> and lit the Grand Farewell Lighthouse in English!
+          </p>
+          ${
+            state.showIdTranslation
+              ? `<p class="text-sm font-bold text-amber-950 bg-amber-100 border border-amber-300 rounded-2xl px-4 py-2.5 max-w-xl mx-auto">
+                   🇮🇩 Selamat! Kamu meraih ${stars} / 15 Bintang dan menaklukkan seluruh Petualangan Pulau Sapaan!
+                 </p>`
+              : ''
+          }
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button type="button" id="btn-vic-map" class="btn-chunky bg-sky-500 hover:bg-sky-600 text-white font-quest font-bold text-lg px-6 py-3.5 rounded-2xl shadow-[0_5px_0_#0369a1]">
+              🗺️ View Island Map
+            </button>
+            <button type="button" id="btn-vic-replay" class="btn-chunky bg-emerald-500 hover:bg-emerald-600 text-white font-quest font-bold text-lg px-6 py-3.5 rounded-2xl shadow-[0_5px_0_#047857]">
+              🔄 Play All 15 Again
+            </button>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('btn-vic-map').addEventListener('click', () => {
+        playSound('tap');
+        state.view = 'map';
+        render();
+      });
+
+      document.getElementById('btn-vic-replay').addEventListener('click', resetAllProgress);
+    }
+
+    // Initial Render
+    render();
+  </script>
+</body>
+</html>
